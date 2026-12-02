@@ -5,11 +5,13 @@
 LDFLAGS= 
 LIBS=
 CFLAGS= -Wall -Werror -g
-BIN=main
+BUILD_DIR=../build
+BIN=$(BUILD_DIR)/main
 
 all: $(BIN)
 
-main: main.o bitboard.o
+$(BIN): main.o bitboard.o
+	mkdir -p $(BUILD_DIR)
 	g++ -std=c++20 $(LDFLAGS) -o $@ $^ $(LIBS)
 
 %.o: %.cpp bitboard.h

@@ -1,1 +1,17 @@
-.vscode
+#ignore everything 
+*
+#bring back files with extensions
+!*.* 
+#bring back folders 
+!*/ 
+#bring back makefiles 
+!Makefile 
+
+
+*.o
+
+.DS_Store
+.vscode/
+
+*.exe
+*practice/
