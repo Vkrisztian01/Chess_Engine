@@ -6,16 +6,6 @@ using namespace std;
 std::map<int, std::string> COLORS = { {0, "WHITE"}, {1, "BLACK"}};
 std::map<int, std::string> TYPES = { {0, "PAWN"}, {1, "KNIGHT"}, {2, "BISHOP"}, {3, "ROOK"}, {4, "QUEEN"}, {5, "KING"}};
 
-int piece_to_index(int color, int type){
-    return color * 6 + type;
-}
-
-std::pair<int,int> index_to_piece(int hash){
-    int type = hash % 6;
-    int color = (hash - type)/6;
-    return std::make_pair(color, type);
-}
-
 int index(int row, int column){
     return row*8 + column;
 }
@@ -70,11 +60,11 @@ void board_t::initialize(){
     }
 
     for(int i=0;i<64;i++){
-        mailbox[i] = EMPTY;
+        mailbox[i] = make_pair(EMPTY, EMPTY);
         for(int type=0;type<6;type++){
             for(int color=0;color<2;color++){
                 if(Piece[color][type].bits & (1<<i)){
-                    mailbox[i] = piece_to_index(color, type);
+                    mailbox[i] = make_pair(color, type);
                 }
             }
         }
@@ -86,14 +76,14 @@ void board_t::remove(int color, int type, int index){
     //if(!valid_piece(color, type) or !valid_index(index)) assert "Invalid"; to finish 
     U64 position = (1ULL << index);
     Piece[color][type].bits &= ~position;
-    mailbox[index] = EMPTY;
+    mailbox[index] = make_pair(EMPTY, EMPTY);
 }
 
 void board_t::add(int color, int type, int index){
     //if(!valid_piece(color, type) or !valid_index(index)) assert "Invalid"; to finish 
     U64 position = (1ULL << index);
     Piece[color][type].bits |= position;
-    mailbox[index] = piece_to_index(color, type);
+    mailbox[index] = make_pair(color, type);
 }
 
 
@@ -108,14 +98,14 @@ void board_t::make_move(string move){
     int index_new = index(new_row, new_column);
     int index_old =  index(old_row, old_column);
 
-    //if we capture during the move
-    if(mailbox[index(new_row, new_column)] != EMPTY){
-        pair<int, int> captured = index_to_piece(mailbox[index_new]);
+    //if we capture during the moves
+    if(mailbox[index(new_row, new_column)] != make_pair(EMPTY, EMPTY)){
+        pair<int, int> captured = mailbox[index_new];
         remove(captured.first, captured.second, index_new);
     }
 
 
-    pair<int, int> piece =  index_to_piece(mailbox[index_old]);
+    pair<int, int> piece = mailbox[index_old];
     //the move
     if(size(move) == 5){  //if we promote
         int new_type;

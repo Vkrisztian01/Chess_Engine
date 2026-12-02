@@ -8,13 +8,15 @@
 int main(int argc, char* argv[]){
     std::string history_file = "";
     std::string move_file = "";
-    //TO-DO: write errors if reading does not work 
+    //TO-DO: raise error if files do not exist
     history_file = argv[2];
     move_file = argv[4];
 
+    //We initialize board to be at the starting position
     board_t board;
     board.initialize(); 
     
+    //We perform given moves
     std::ifstream in(history_file);
     std::string move;
     while(getline(in, move)){
@@ -24,6 +26,7 @@ int main(int argc, char* argv[]){
 
     std::cout<<"Starting position:\n"<<board<<'\n';
 
+    //We find a new move
     std::string new_move = board.find_next_move();
     std::ofstream out(move_file);
      out << new_move;

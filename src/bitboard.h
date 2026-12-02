@@ -11,34 +11,30 @@ using U64 = unsigned long long;
 enum { WHITE = 0, BLACK = 1 };
 enum { PAWN = 0, KNIGHT = 1, BISHOP = 2, ROOK = 3, QUEEN = 4, KING = 5 };
 const int EMPTY = -1;
-// we assume type 0-6 are whites, 7-12 are black
 
+
+//Bitboard type provides bits and cout method to print it fast
 struct bitboard_t{
     U64 bits;
 };
-
 std::ostream& operator<<(std::ostream& os, const bitboard_t& bits);
 
+
 struct board_t{
-    bitboard_t Piece[2][6]; //Bitboards for each type, Type[PAWN][WHITE] corresponds to white pawns
-    int mailbox[64];
-    int turn = 0;
+    bitboard_t Piece[2][6]; //Piece[PAWN][WHITE] corresponds to white pawns
+    std::pair<int, int> mailbox[64]; //mailbox[0] corresponds to piece in left bottom corner. 
+    int turn = WHITE; // black or white turn 
 
 
-    void initialize();
-    void make_move(std::string move);
-    std::string find_next_move();
-    void remove(int color, int type, int index);
-    void add(int color, int type, int index);
-    //pawn get_piece();
+    void initialize(); //start position
+    void make_move(std::string move); //execute a move in form eg. "e2e4"
+    std::string find_next_move(); //to implement: find all legal moves for each piece + strategies which to choose
+    void remove(int color, int type, int index); //remove a piece of color and type from position at index (0-63)
+    void add(int color, int type, int index); //remove a piece of color and type from position at index (0-63)
     void print_all_bitboards();
 };
-
 std::ostream& operator<<(std::ostream& os, const board_t& board);
 
-//perhaps we can change it to a pawn struct with color and type 
-int piece_to_index(int color, int type);
-std::pair<int,int> index_to_piece(int hash);
-int index(int row, int column);
+int index(int row, int column); //change from row and column to 0-63
 
 #endif
