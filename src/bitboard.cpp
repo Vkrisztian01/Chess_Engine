@@ -3,6 +3,9 @@
 using namespace std;
 
 
+std::map<int, std::string> COLORS = { {0, "WHITE"}, {1, "BLACK"}};
+std::map<int, std::string> TYPES = { {0, "PAWN"}, {1, "KNIGHT"}, {2, "BISHOP"}, {3, "ROOK"}, {4, "QUEEN"}, {5, "KING"}};
+
 int piece_to_index(int color, int type){
     return color * 6 + type;
 }
@@ -18,9 +21,9 @@ int index(int row, int column){
 }
 
 std::ostream& operator<<(std::ostream& os, const bitboard_t& bitboard){
-    for(int i = 0;i<8;i++){
+    for(int i = 7;i>=0;i--){
         for(int j=0;j<8;j++){
-            bool bit = (bitboard.bits & U64(1 << piece_to_index(i, j)));
+            bool bit = bitboard.bits & (U64(1) << index(i, j));
             os << (int)(bit);
             os << " ";
         }
@@ -41,18 +44,22 @@ std::ostream& operator<<(std::ostream& os, const board_t& board){
     return os;
 }
 
+void board_t::print_all_bitboards(){
+    for(int color = 0;color<2;color++){
+        for(int type=0;type<6;type++){
+            std::cout<<COLORS[color]<<" "<<TYPES[type]<<":\n";
+            std::cout<<Piece[color][type]<<"\n";
+        }
+    }
+}
+
 
 
 //precomputed bitmasks for starting positions to simplify actual code
-const U64 START[6][2] = {
-    // WHITE                  BLACK
-    { 0x000000000000FF00ULL, 0x00FF000000000000ULL }, // PAWN
-    { 0x0000000000000042ULL, 0x4200000000000000ULL }, // KNIGHT
-    { 0x0000000000000024ULL, 0x2400000000000000ULL }, // BISHOP
-    { 0x0000000000000081ULL, 0x8100000000000000ULL }, // ROOK
-    { 0x0000000000000008ULL, 0x0800000000000000ULL }, // QUEEN
-    { 0x0000000000000010ULL, 0x1000000000000000ULL }, // KING
-};
+const U64 START[2][6] = {{0x000000000000FF00ULL, 0x0000000000000042ULL, 0x0000000000000024ULL, 
+0x0000000000000081ULL, 0x0000000000000008ULL, 0x0000000000000010ULL}, 
+{0x00FF000000000000ULL, 0x4200000000000000ULL, 0x2400000000000000ULL, 
+ 0x8100000000000000ULL,0x0800000000000000ULL, 0x1000000000000000ULL}};
 
 
 void board_t::initialize(){
@@ -77,14 +84,14 @@ void board_t::initialize(){
 
 void board_t::remove(int color, int type, int index){
     //if(!valid_piece(color, type) or !valid_index(index)) assert "Invalid"; to finish 
-    U64 position = (1 << index);
+    U64 position = (1ULL << index);
     Piece[color][type].bits &= ~position;
     mailbox[index] = EMPTY;
 }
 
 void board_t::add(int color, int type, int index){
     //if(!valid_piece(color, type) or !valid_index(index)) assert "Invalid"; to finish 
-    U64 position = (1 << index);
+    U64 position = (1ULL << index);
     Piece[color][type].bits |= position;
     mailbox[index] = piece_to_index(color, type);
 }
@@ -92,16 +99,14 @@ void board_t::add(int color, int type, int index){
 
 void board_t::make_move(string move){
     //For now we assume that the move is legal, but what is new position is not empty or the old one does not have a piece?
-    int old_row = (int)move[1];
+    int old_row = (int)move[1] - '1';
     int old_column = (int)(move[0] - 'a');
 
-    int new_row = (int)move[3];
+    int new_row = (int)move[3] - '1';
     int new_column = (int)(move[2] - 'a');
 
     int index_new = index(new_row, new_column);
     int index_old =  index(old_row, old_column);
-
-    std::cout<<"haha\n";
 
     //if we capture during the move
     if(mailbox[index(new_row, new_column)] != EMPTY){
@@ -133,11 +138,3 @@ std::string board_t::find_next_move(){ //TO CHANGE LOL
     return "e2e4";
 }
 
-void board_t::print_all_bitboards(){
-    for(int color = 0;color<2;color++){
-        for(int type=0;type<6;type++){
-            std::cout<<COLORS[color]<<" "<<TYPES[type]<<":\n";
-            std::cout<<Piece[color][type].bits;
-        }
-    }
-}

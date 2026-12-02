@@ -4,10 +4,8 @@
 #include <utility>
 #include <string>
 #include<iostream>
+#include<map>
 using U64 = unsigned long long;
-
-std::map<int, std::string> COLORS = { {0, "WHITE"}, {1, "BLACK"}};
-std::map<int, std::string> TYPES = { {0, "PAWN"}, {1, "KNIGHT"}, {2, "BISHOP"}, {3, "ROOK"}, {4, "QUEEN"}, {5, "KING"}};
 
 
 enum { WHITE = 0, BLACK = 1 };
