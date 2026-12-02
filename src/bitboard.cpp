@@ -2,6 +2,47 @@
 #include "bitboard.h"
 using namespace std;
 
+
+int piece_to_index(int color, int type){
+    return color * 6 + type;
+}
+
+std::pair<int,int> index_to_piece(int hash){
+    int type = hash % 6;
+    int color = (hash - type)/6;
+    return std::make_pair(color, type);
+}
+
+int index(int row, int column){
+    return row*8 + column;
+}
+
+std::ostream& operator<<(std::ostream& os, const bitboard_t& bitboard){
+    for(int i = 0;i<8;i++){
+        for(int j=0;j<8;j++){
+            bool bit = (bitboard.bits & U64(1 << piece_to_index(i, j)));
+            os << (int)(bit);
+            os << " ";
+        }
+        os << "\n";
+    }
+    return os;
+}
+
+std::ostream& operator<<(std::ostream& os, const board_t& board){
+    bitboard_t all_pieces;
+    all_pieces.bits = 0;
+    for(int color = 0;color<2;color++){
+        for(int type=0;type<6;type++){
+            all_pieces.bits |= board.Piece[color][type].bits;
+        }
+    }
+    os << all_pieces;
+    return os;
+}
+
+
+
 //precomputed bitmasks for starting positions to simplify actual code
 const U64 START[6][2] = {
     // WHITE                  BLACK
@@ -17,7 +58,7 @@ const U64 START[6][2] = {
 void board_t::initialize(){
     for(int type=0;type<6;type++){
         for(int color=0;color<2;color++){
-            Piece[type][color] = START[type][color];
+            Piece[color][type].bits = START[color][type];
         }
     }
 
@@ -25,8 +66,8 @@ void board_t::initialize(){
         mailbox[i] = EMPTY;
         for(int type=0;type<6;type++){
             for(int color=0;color<2;color++){
-                if(Piece[type][color] & (1<<i)){
-                    mailbox[i] = piece_to_hash(color, type);
+                if(Piece[color][type].bits & (1<<i)){
+                    mailbox[i] = piece_to_index(color, type);
                 }
             }
         }
@@ -34,7 +75,69 @@ void board_t::initialize(){
 
 }
 
-void board_t::make_move(string move){
-    //We assume the move is legal to make 
+void board_t::remove(int color, int type, int index){
+    //if(!valid_piece(color, type) or !valid_index(index)) assert "Invalid"; to finish 
+    U64 position = (1 << index);
+    Piece[color][type].bits &= ~position;
+    mailbox[index] = EMPTY;
+}
 
+void board_t::add(int color, int type, int index){
+    //if(!valid_piece(color, type) or !valid_index(index)) assert "Invalid"; to finish 
+    U64 position = (1 << index);
+    Piece[color][type].bits |= position;
+    mailbox[index] = piece_to_index(color, type);
+}
+
+
+void board_t::make_move(string move){
+    //For now we assume that the move is legal, but what is new position is not empty or the old one does not have a piece?
+    int old_row = (int)move[1];
+    int old_column = (int)(move[0] - 'a');
+
+    int new_row = (int)move[3];
+    int new_column = (int)(move[2] - 'a');
+
+    int index_new = index(new_row, new_column);
+    int index_old =  index(old_row, old_column);
+
+    std::cout<<"haha\n";
+
+    //if we capture during the move
+    if(mailbox[index(new_row, new_column)] != EMPTY){
+        pair<int, int> captured = index_to_piece(mailbox[index_new]);
+        remove(captured.first, captured.second, index_new);
+    }
+
+
+    pair<int, int> piece =  index_to_piece(mailbox[index_old]);
+    //the move
+    if(size(move) == 5){  //if we promote
+        int new_type;
+        if(move[4] == 'k') new_type = KING;
+        if(move[4] == 'q') new_type = QUEEN;
+        if(move[4] == 'r') new_type = ROOK;
+        if(move[4] == 'b') new_type = BISHOP;
+
+        add(piece.first, new_type, index_new);
+        remove(piece.first, piece.second, index_old);
+
+    }else{ //it we don't promote
+        add(piece.first, piece.second, index_new);
+        remove(piece.first, piece.second, index_old);
+    }
+
+}
+
+std::string board_t::find_next_move(){ //TO CHANGE LOL
+    return "e2e4";
+}
+
+void board_t::print_all_bitboards(){
+    for(int color = 0;color<2;color++){
+        for(int type=0;type<6;type++){
+            std::cout<<COLORS[color]<<" "<<TYPES[type]<<":\n";
+            std::cout<<Piece[color][type].bits;
+        }
+    }
 }
