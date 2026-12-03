@@ -235,4 +235,5 @@ void board_t::legal_moves(bitboard_t legal[2][6], int pos){ // assume it is fill
         //legal moves black pawns
         
     }
+
 }
