@@ -12,6 +12,9 @@ using U64 = unsigned long long;
 enum { WHITE = 0, BLACK = 1 };
 enum { PAWN = 0, KNIGHT = 1, BISHOP = 2, ROOK = 3, QUEEN = 4, KING = 5 };
 enum { WK = 1, WQ = 2, BK = 4, BQ = 8 };
+enum { QUIET = 0, DOUBLE_PUSH = 1, KING_CASTLE = 2, QUEEN_CASTLE = 3, CAPTURE = 4, EP_CAPTURE = 5 };
+/// should be added the different promotions moves
+
 const int EMPTY = -1;
 
 //Bitboard type provides bits and cout method to print it fast
