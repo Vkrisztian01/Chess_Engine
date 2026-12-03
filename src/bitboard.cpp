@@ -128,3 +128,30 @@ std::string board_t::find_next_move(){ //TO CHANGE LOL
     return "e2e4";
 }
 
+
+void board_t::legal_moves(bitboard_t legal[2][6]){
+    bitboard_t boards[2][6];
+    if(turn == WHITE)
+    {
+        //legal moves white knights
+        //boards[WHITE][KNIGHT].bits &= board.Piece[WHITE][KNIGHT].bits;
+
+        //legal moves white kings
+
+
+        //legal moves white pawns
+
+    }
+
+    else
+    {
+        //legal moves black knights
+
+
+        //legal moves black kings
+
+
+        //legal moves black pawns
+        
+    }
+}

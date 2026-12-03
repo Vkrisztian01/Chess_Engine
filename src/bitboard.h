@@ -21,10 +21,9 @@ std::ostream& operator<<(std::ostream& os, const bitboard_t& bits);
 
 
 struct board_t{
-    bitboard_t Piece[2][6]; //Piece[PAWN][WHITE] corresponds to white pawns
+    bitboard_t Piece[2][6]; //Piece[WHITE][PAWN] corresponds to white pawns
     std::pair<int, int> mailbox[64]; //mailbox[0] corresponds to piece in left bottom corner. 
     int turn = WHITE; // black or white turn 
-
 
     void initialize(); //start position
     void make_move(std::string move); //execute a move in form eg. "e2e4"
@@ -32,6 +31,7 @@ struct board_t{
     void remove(int color, int type, int index); //remove a piece of color and type from position at index (0-63)
     void add(int color, int type, int index); //remove a piece of color and type from position at index (0-63)
     void print_all_bitboards();
+    void legal_moves(bitboard_t legal[2][6]);
 };
 std::ostream& operator<<(std::ostream& os, const board_t& board);
 
