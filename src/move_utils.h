@@ -1,9 +1,8 @@
 #ifndef MOVES_FUNCTIONS
 #define MOVES_FUNCTIONS
 #include "bitboard.h"
-#include "bitboard.cpp"
 
-bitboard_t occupied(const board_t& board, int color) {
+inline bitboard_t occupied(const board_t& board, int color) {
     // this function returns a bitboard showing all occupied squares by a specific colour
 
     U64 occupied_squres = 0ULL;
