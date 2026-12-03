@@ -1,6 +1,7 @@
 #ifndef BITBOARDS
 #define BITBOARDS
 //#include "pawn.h"
+#include "precomputed_attack_tables.h"
 #include <utility>
 #include <string>
 #include<iostream>
@@ -13,7 +14,6 @@ enum { PAWN = 0, KNIGHT = 1, BISHOP = 2, ROOK = 3, QUEEN = 4, KING = 5 };
 enum { WK = 1, WQ = 2, BK = 4, BQ = 8 };
 const int EMPTY = -1;
 
-
 //Bitboard type provides bits and cout method to print it fast
 struct bitboard_t{
     U64 bits;
@@ -22,15 +22,14 @@ std::ostream& operator<<(std::ostream& os, const bitboard_t& bits);
 
 
 struct board_t{
-    bitboard_t Piece[2][6]; //Piece[PAWN][WHITE] corresponds to white pawns
+    bitboard_t Piece[2][6]; //Piece[WHITE][PAWN] corresponds to white pawns
     std::pair<int, int> mailbox[64]; //mailbox[0] corresponds to piece in left bottom corner. 
     int turn = WHITE; // black or white turn 
     int move_count = 0 ;
 
-    U64 occupied[2]; // the occupiead squares by WHITE/BLACK pieces
-    U64 all; // all occupied squares
-    int castling;
-    int ep_square; // the en passant rule, -1 = no en passant, e3 if e2 moved to e4 for example
+    U64 occupied[2] = {0, 0}; // occupied squares by WHITE/BLACK pieces
+    int castling = WK | WQ | BK | BQ;
+    int ep_square = -1; // en passant rule, EX: e3 if e2e4, -1 = no en passant
 
 
     void initialize(); //start position

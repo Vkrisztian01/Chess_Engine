@@ -15,7 +15,7 @@ int main(int argc, char* argv[]){
     //We initialize board to be at the starting position
     board_t board;
     board.initialize(); 
-    
+
     //We perform given moves
     std::ifstream in(history_file);
     std::string move;
@@ -34,6 +34,5 @@ int main(int argc, char* argv[]){
     std::cout<<"New move: "<< new_move<<"\n";
     board.make_move(new_move);
     std::cout<<board<<'\n';
-
     return 0;   
 }

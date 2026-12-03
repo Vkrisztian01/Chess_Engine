@@ -53,9 +53,18 @@ const U64 START[2][6] = {{0x000000000000FF00ULL, 0x0000000000000042ULL, 0x000000
 
 
 void board_t::initialize(){
+    // Reset everything here just in case we call initialize on an already played board.
+    occupied[WHITE] = 0;
+    occupied[BLACK] = 0;
+    castling = WK | WQ | BK | BQ;
+    ep_square = -1;
+    turn = WHITE;
+    move_count = 0;
+
     for(int type=0;type<6;type++){
         for(int color=0;color<2;color++){
             Piece[color][type].bits = START[color][type];
+            occupied[color] |= Piece[color][type].bits;
         }
     }
 
@@ -69,7 +78,6 @@ void board_t::initialize(){
             }
         }
     }
-
 }
 
 void board_t::remove(int color, int type, int index){
@@ -77,6 +85,7 @@ void board_t::remove(int color, int type, int index){
     U64 position = (1ULL << index);
     Piece[color][type].bits &= ~position;
     mailbox[index] = make_pair(EMPTY, EMPTY);
+    occupied[color] &= ~position;
 }
 
 void board_t::add(int color, int type, int index){
@@ -84,6 +93,7 @@ void board_t::add(int color, int type, int index){
     U64 position = (1ULL << index);
     Piece[color][type].bits |= position;
     mailbox[index] = make_pair(color, type);
+    occupied[color] |= position;
 }
 
 
@@ -136,7 +146,7 @@ bool board_t::legal_move(string move)
 std::string board_t:: random_move()
 {
     
-
+    return "a4"; /// TO BE CHANGED OBVIOUSLY, added only to compile the program
 
 }
 
@@ -193,10 +203,12 @@ std::string board_t::find_next_move(){
     (3) pruning strategies and deterministic algos etc... i will put the deterministic stuff next week after midterms
      
     */
+
+    return random_move(); // TO BE CHANGED obviously, added only to compile
 }
 
 void board_t::legal_moves(bitboard_t legal[2][6], int pos){ // assume it is filled with all zeros
-    bitboard_t boards[2][6];
+    // bitboard_t boards[2][6];
     if(turn == WHITE)
     {
         //legal moves white knights
