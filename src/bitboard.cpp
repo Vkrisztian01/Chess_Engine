@@ -89,6 +89,8 @@ void board_t::add(int color, int type, int index){
 
 void board_t::make_move(string move){
     //For now we assume that the move is legal, but what is new position is not empty or the old one does not have a piece?
+    move_count++ ;
+
     int old_row = (int)move[1] - '1';
     int old_column = (int)(move[0] - 'a');
 
@@ -124,7 +126,72 @@ void board_t::make_move(string move){
 
 }
 
-std::string board_t::find_next_move(){ //TO CHANGE LOL
-    return "e2e4";
+bool board_t::legal_move(string move)
+{
+    return true ;
+    // still waiting for implementation
+    
+}
+
+std::string board_t:: random_move()
+{
+    
+
+
+}
+
+std::string board_t::find_next_move(){
+    // we implement a simple Scholar's math it works it works on both sides
+
+    string strat_white[] = {"e2e4", "f1c4", "d1f3", "f3f7", "f7f8" } ;
+    string strat_black[] = {"e7e5", "f8c5", "d8f6", "f6f2", "f2f1" } ;
+
+    /*
+    For now we dont divise a strategy it, is the hard part
+
+    One thing: we need a function that returns if one particular move is legal or not
+    because we will have deterministic strategies such as endgame techniques or openings where
+    u dont want to explore all the moves
+    
+    */
+    if(move_count > 9)
+    {
+        return random_move() ;
+    }
+
+    int step = move_count / 2 ;
+    
+    if(turn == WHITE)
+    {
+        if(legal_move(strat_white[step]))
+        {
+            return strat_white[step] ;
+        }
+        else
+        {
+            return random_move() ;
+        }
+    }
+
+    if(turn == BLACK)
+    {
+        if(legal_move(strat_black[step]))
+        {
+            return strat_black[step] ;
+        }
+        else
+        {
+            return random_move() ;
+        }
+    }
+
+    /*
+    In the end, this will be a very complicated function so we will need to make a separate module for it, for now this is good
+    For more sophisticated search we will need:
+    (1) we need some function that can give merit to a certain standing
+    (2) we need a smooth reversable transition between stages, we need to store the binary value with which we change the different bitboards
+    (3) pruning strategies and deterministic algos etc... i will put the deterministic stuff next week after midterms
+     
+    */
 }
 
