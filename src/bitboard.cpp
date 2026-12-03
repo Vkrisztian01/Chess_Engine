@@ -195,6 +195,7 @@ std::string board_t::find_next_move(){
     */
 }
 
+<<<<<<< HEAD
 bitboard_t occupied(const board_t& board, int color) {
     // this function returns a bitboard showing all occupied squares by a specific colour
 
@@ -207,4 +208,31 @@ bitboard_t occupied(const board_t& board, int color) {
     }
     bitboard_t bitboard {occupied_squres};
     return bitboard;
+=======
+void board_t::legal_moves(bitboard_t legal[2][6]){
+    bitboard_t boards[2][6];
+    if(turn == WHITE)
+    {
+        //legal moves white knights
+        //boards[WHITE][KNIGHT].bits &= board.Piece[WHITE][KNIGHT].bits;
+
+        //legal moves white kings
+
+
+        //legal moves white pawns
+
+    }
+
+    else
+    {
+        //legal moves black knights
+
+
+        //legal moves black kings
+
+
+        //legal moves black pawns
+        
+    }
+>>>>>>> c1372b0e4e492bf997a726b5d18ad150380f0861
 }

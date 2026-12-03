@@ -35,6 +35,7 @@ struct board_t{
     void remove(int color, int type, int index); //remove a piece of color and type from position at index (0-63)
     void add(int color, int type, int index); //remove a piece of color and type from position at index (0-63)
     void print_all_bitboards();
+    void legal_moves(bitboard_t legal[2][6])
 };
 std::ostream& operator<<(std::ostream& os, const board_t& board);
 
