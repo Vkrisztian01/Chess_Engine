@@ -10,6 +10,7 @@ using U64 = unsigned long long;
 
 enum { WHITE = 0, BLACK = 1 };
 enum { PAWN = 0, KNIGHT = 1, BISHOP = 2, ROOK = 3, QUEEN = 4, KING = 5 };
+enum { WK = 1, WQ = 2, BK = 4, BQ = 8 };
 const int EMPTY = -1;
 
 
@@ -26,6 +27,11 @@ struct board_t{
     int turn = WHITE; // black or white turn 
     int move_count = 0 ;
 
+    U64 occupied[2]; // the occupiead squares by WHITE/BLACK pieces
+    U64 all; // all occupied squares
+    int castling;
+    int ep_square; // the en passant rule, -1 = no en passant, e3 if e2 moved to e4 for example
+
 
     void initialize(); //start position
     void make_move(std::string move); //execute a move in form eg. "e2e4"
@@ -35,7 +41,7 @@ struct board_t{
     void remove(int color, int type, int index); //remove a piece of color and type from position at index (0-63)
     void add(int color, int type, int index); //remove a piece of color and type from position at index (0-63)
     void print_all_bitboards();
-    void legal_moves(bitboard_t legal[2][6])
+    void legal_moves(bitboard_t legal[2][6], int pos);
 };
 std::ostream& operator<<(std::ostream& os, const board_t& board);
 

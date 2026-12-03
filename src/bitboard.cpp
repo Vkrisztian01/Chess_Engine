@@ -63,7 +63,7 @@ void board_t::initialize(){
         mailbox[i] = make_pair(EMPTY, EMPTY);
         for(int type=0;type<6;type++){
             for(int color=0;color<2;color++){
-                if(Piece[color][type].bits & (1<<i)){
+                if(Piece[color][type].bits & (1ULL<<i)){
                     mailbox[i] = make_pair(color, type);
                 }
             }
@@ -111,7 +111,7 @@ void board_t::make_move(string move){
     //the move
     if(size(move) == 5){  //if we promote
         int new_type;
-        if(move[4] == 'k') new_type = KING;
+        if(move[4] == 'n') new_type = KNIGHT;
         if(move[4] == 'q') new_type = QUEEN;
         if(move[4] == 'r') new_type = ROOK;
         if(move[4] == 'b') new_type = BISHOP;
@@ -195,12 +195,15 @@ std::string board_t::find_next_move(){
     */
 }
 
-void board_t::legal_moves(bitboard_t legal[2][6]){
+void board_t::legal_moves(bitboard_t legal[2][6], int pos){ // assume it is filled with all zeros
     bitboard_t boards[2][6];
     if(turn == WHITE)
     {
         //legal moves white knights
-        //boards[WHITE][KNIGHT].bits &= board.Piece[WHITE][KNIGHT].bits;
+        if(mailbox[pos].second == KNIGHT){
+            
+        }
+        //boards[WHITE][KNIGHT].bits &= Piece[WHITE][KNIGHT].bits;
 
         //legal moves white kings
 
