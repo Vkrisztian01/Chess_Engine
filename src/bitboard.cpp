@@ -1,5 +1,6 @@
 #include <string>
 #include <cstdlib>
+#include <bit>
 #include <ctime>
 #include "bitboard.h"
 using namespace std;
@@ -145,11 +146,6 @@ void board_t::make_move(string move){
 
 }
 
-inline void add_promotions(uint16_t moves[], int& count, int from, int to, int base)
-{
-    for(int prom = 0; prom < 4; prom ++) moves[count++] = encode(from, to, base + prom);
-}
-
 U64 ray_attacks(int square, U64 occ, const int dirs[4][2])
 {
     U64 result = 0;
@@ -186,7 +182,13 @@ bool board_t::is_attacked(int square, int attack_by_color)
 
     return false;
 }
-// fills moves with the moves - how to use: uint16_t moves[256]; int n = board.generate_moves(moves);
+
+inline void add_promotions(uint16_t moves[], int& count, int from, int to, int base)
+{
+    for(int prom = 0; prom < 4; prom ++) moves[count++] = encode(from, to, base + prom);
+}
+
+// moves is filled with possible moves, doesn't check for legality
 int board_t::generate_moves(uint16_t moves[256]){ 
     int count = 0;
     int us = turn, them = 1 - turn;
@@ -339,6 +341,23 @@ int board_t::generate_moves(uint16_t moves[256]){
     return count;
 }
 
+int board_t::generate_legal_moves(uint16_t moves[256])
+{
+    uint16_t pseudo_legal[256];
+    int n = generate_moves(pseudo_legal);
+    int count = 0;
+    int us = turn, them = 1 - turn;
+
+    for(int i = 0; i < n; i++)
+    {
+        board_t copy = *this; /// THIS IS THE SLOW METHOD by copyong the board, FAST TO BE IMPLEMENTED!!!!
+        copy.make_move(move_to_string(pseudo_legal[i]));
+        int king_square = std::countr_zero(copy.Piece[us][KING].bits);
+        if(!copy.is_attacked(king_square, them)) moves[count++] = pseudo_legal[i];
+    }
+    return count;
+}
+
 std::string move_to_string(uint16_t m){
     int from = move_from(m), to = move_to(m);
     std::string s;
@@ -355,7 +374,7 @@ std::string move_to_string(uint16_t m){
 /// TO BE CHANGED LATER WHEN ALL LEGAL MOVES ARE ADDED
 bool board_t::legal_move(string move){
     uint16_t moves[256];
-    int n = generate_moves(moves);
+    int n = generate_legal_moves(moves);
     for(int i = 0; i < n; i++)
     {
         if(move_to_string(moves[i]) == move) return true;
@@ -366,8 +385,8 @@ bool board_t::legal_move(string move){
 /// TO BE FIXED LATER 
 std::string board_t::random_move(){
     uint16_t moves[256];
-    int n = generate_moves(moves);
-    if(n == 0) return "";  // if there are no moves: checkmate or stalemate
+    int n = generate_legal_moves(moves);
+    if(n == 0) return "";  // if there are no moves: checkmate or stalemate TO BE FIXEDD
     return move_to_string(moves[rand() % n]);
 }
 

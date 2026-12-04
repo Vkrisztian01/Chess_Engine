@@ -7,6 +7,7 @@
 #include<iostream>
 #include<map>
 #include <cstdint>
+#include <bit>
 using U64 = unsigned long long;
 
 
@@ -27,7 +28,7 @@ inline int move_from(uint16_t m) { return m & 63; } // returns the from
 inline int move_to(uint16_t m)   { return (m >> 6) & 63; } // returns the to
 inline int move_flag(uint16_t m) { return m >> 12; } // returns the flag
 inline int pop_lsb(U64& b) { // deletes the lowest set bit
-    int lowest_bit_index = __builtin_ctzll(b);
+    int lowest_bit_index = std::countr_zero(b);
     b &= b - 1;
     return lowest_bit_index;
 }
@@ -62,6 +63,7 @@ struct board_t{
     void add(int color, int type, int index); //remove a piece of color and type from position at index (0-63)
     void print_all_bitboards();
     int generate_moves(uint16_t moves[256]); // fills the moves and returns how many
+    int generate_legal_moves(uint16_t moves[256]);   // only fully legal moves
     bool is_attacked(int square, int attack_by_color);   // TRUE if attack_by_color attacks square
 };
 std::ostream& operator<<(std::ostream& os, const board_t& board);
