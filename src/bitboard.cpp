@@ -459,7 +459,6 @@ std::string move_to_string(uint16_t m){
     return s;
 }
 
-/// TO BE CHANGED LATER WHEN ALL LEGAL MOVES ARE ADDED
 bool board_t::legal_move(string move){
     uint16_t moves[256];
     int n = generate_legal_moves(moves);
