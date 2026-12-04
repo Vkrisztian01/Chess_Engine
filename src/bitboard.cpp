@@ -1,4 +1,6 @@
 #include <string>
+#include <cstdlib>
+#include <ctime>
 #include "bitboard.h"
 using namespace std;
 
@@ -141,77 +143,6 @@ void board_t::make_move(string move){
         remove(piece.first, piece.second, index_old);
     }
 
-}
-
-bool board_t::legal_move(string move)
-{
-    return true ;
-    // still waiting for implementation
-    
-}
-
-std::string board_t:: random_move()
-{
-    
-    return "a4"; /// TO BE CHANGED OBVIOUSLY, added only to compile the program
-
-}
-
-std::string board_t::find_next_move(){
-    // we implement a simple Scholar's math it works it works on both sides
-
-    string strat_white[] = {"e2e4", "f1c4", "d1f3", "f3f7", "f7f8" } ;
-    string strat_black[] = {"e7e5", "f8c5", "d8f6", "f6f2", "f2f1" } ;
-
-    /*
-    For now we dont divise a strategy it, is the hard part
-
-    One thing: we need a function that returns if one particular move is legal or not
-    because we will have deterministic strategies such as endgame techniques or openings where
-    u dont want to explore all the moves
-    
-    */
-    if(move_count > 9)
-    {
-        return random_move() ;
-    }
-
-    int step = move_count / 2 ;
-    
-    if(turn == WHITE)
-    {
-        if(legal_move(strat_white[step]))
-        {
-            return strat_white[step] ;
-        }
-        else
-        {
-            return random_move() ;
-        }
-    }
-
-    if(turn == BLACK)
-    {
-        if(legal_move(strat_black[step]))
-        {
-            return strat_black[step] ;
-        }
-        else
-        {
-            return random_move() ;
-        }
-    }
-
-    /*
-    In the end, this will be a very complicated function so we will need to make a separate module for it, for now this is good
-    For more sophisticated search we will need:
-    (1) we need some function that can give merit to a certain standing
-    (2) we need a smooth reversable transition between stages, we need to store the binary value with which we change the different bitboards
-    (3) pruning strategies and deterministic algos etc... i will put the deterministic stuff next week after midterms
-     
-    */
-
-    return random_move(); // TO BE CHANGED obviously, added only to compile
 }
 
 inline void add_promotions(uint16_t moves[], int& count, int from, int to, int base)
@@ -362,3 +293,80 @@ std::string move_to_string(uint16_t m){
     if (flag & 8) s += "nbrq" [flag & 3];
     return s;
 }
+
+/// TO BE CHANGED LATER WHEN ALL LEGAL MOVES ARE ADDED
+bool board_t::legal_move(string move){
+    uint16_t moves[256];
+    int n = generate_moves(moves);
+    for(int i = 0; i < n; i++)
+    {
+        if(move_to_string(moves[i]) == move) return true;
+    }
+    return false;
+}
+
+/// TO BE FIXED LATER 
+std::string board_t::random_move(){
+    uint16_t moves[256];
+    int n = generate_moves(moves);
+    if(n == 0) return "";  // if there are no moves: checkmate or stalemate
+    return move_to_string(moves[rand() % n]);
+}
+
+std::string board_t::find_next_move(){
+    // we implement a simple Scholar's math it works it works on both sides
+
+    string strat_white[] = {"e2e4", "f1c4", "d1f3", "f3f7", "f7f8" } ;
+    string strat_black[] = {"e7e5", "f8c5", "d8f6", "f6f2", "f2f1" } ;
+
+    /*
+    For now we dont divise a strategy it, is the hard part
+
+    One thing: we need a function that returns if one particular move is legal or not
+    because we will have deterministic strategies such as endgame techniques or openings where
+    u dont want to explore all the moves
+    
+    */
+    if(move_count > 9)
+    {
+        return random_move() ;
+    }
+
+    int step = move_count / 2 ;
+    
+    if(turn == WHITE)
+    {
+        if(legal_move(strat_white[step]))
+        {
+            return strat_white[step] ;
+        }
+        else
+        {
+            return random_move() ;
+        }
+    }
+
+    if(turn == BLACK)
+    {
+        if(legal_move(strat_black[step]))
+        {
+            return strat_black[step] ;
+        }
+        else
+        {
+            return random_move() ;
+        }
+    }
+
+    /*
+    In the end, this will be a very complicated function so we will need to make a separate module for it, for now this is good
+    For more sophisticated search we will need:
+    (1) we need some function that can give merit to a certain standing
+    (2) we need a smooth reversable transition between stages, we need to store the binary value with which we change the different bitboards
+    (3) pruning strategies and deterministic algos etc... i will put the deterministic stuff next week after midterms
+     
+    */
+
+    return random_move(); // TO BE CHANGED obviously, added only to compile
+}
+

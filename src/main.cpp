@@ -3,9 +3,12 @@
 #include <string>
 #include "bitboard.h"
 #include<map>
+#include <cstdlib>
+#include <ctime>
 
 
 int main(int argc, char* argv[]){
+    srand(time(0)); /// so it picks different random numbers for random_moves
     std::string history_file = "";
     std::string move_file = "";
     //TO-DO: raise error if files do not exist
@@ -39,7 +42,8 @@ int main(int argc, char* argv[]){
      out << new_move;
 
     std::cout<<"New move: "<< new_move<<"\n";
-    board.make_move(new_move);
+    if(!new_move.empty()) board.make_move(new_move);
+    /// board.make_move(new_move);
     std::cout<<board<<'\n';
 
 
