@@ -150,7 +150,26 @@ inline void add_promotions(uint16_t moves[], int& count, int from, int to, int b
     for(int prom = 0; prom < 4; prom ++) moves[count++] = encode(from, to, base + prom);
 }
 
-// fills moves[256] with the moves - to use: uint16_t moves[256]; int n = board.generate_moves(moves);
+U64 ray_attacks(int sq, U64 occ, const int dirs[4][2])
+{
+    U64 result = 0;
+    for(int dir = 0; dir < 4; dir ++)
+    {
+        int r = sq / 8 + dirs[dir][0];
+        int c = sq % 8 + dirs[dir][1];
+        while(r >= 0 && c >= 0 && r < 8 && c < 8)
+        {
+            U64 bit = 1ULL << index(r, c);
+            result |= bit;
+            if (occ & bit) break;
+            r += dirs[dir][0];
+            c += dirs[dir][1];
+        }
+    }
+    return result;
+}
+
+// fills moves with the moves - how to use: uint16_t moves[256]; int n = board.generate_moves(moves);
 int board_t::generate_moves(uint16_t moves[256]){ 
     int count = 0;
     int us = turn, them = 1 - turn;
@@ -276,6 +295,28 @@ int board_t::generate_moves(uint16_t moves[256]){
         int to = pop_lsb(promotions_right_capture);
         from = to - right_dir;
         add_promotions(moves, count, from, to, PROMO_CAPTURE_KNIGHT);
+    }
+
+    // SLIDING PIECES (bishops, rooks, queens)
+    U64 all = occupied[WHITE] | occupied[BLACK];
+    for(int type = BISHOP; type <= QUEEN; type++)
+    {
+        U64 pieces = Piece[us][type].bits;
+        while(pieces)
+        {
+            int from = pop_lsb(pieces);
+            U64 attacks = 0;
+            if(type != ROOK) attacks |= ray_attacks(from, all, BISHOP_DIRS); // bishop, queen
+            if(type != BISHOP) attacks |= ray_attacks(from, all, ROOK_DIRS); // rook, queen
+            U64 targets = attacks & ~occupied[us];
+            while(targets)
+            {
+                int to = pop_lsb(targets);
+                int flag = QUIET;
+                if(occupied[them] & (1ULL << to)) flag = CAPTURE;
+                moves[count ++] = encode(from, to, flag);
+            }
+        }
     }
 
     return count;

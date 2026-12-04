@@ -35,6 +35,7 @@ int main(int argc, char* argv[]){
     std::cout << n << " moves\n";
     for(int i = 0; i < n; i++)
         std::cout << move_to_string(moves[i]) << " flag=" << move_flag(moves[i]) << "\n";
+    /// TESTINGGG END
 
     //We find a new move
     std::string new_move = board.find_next_move();

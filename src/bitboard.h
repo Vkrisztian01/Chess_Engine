@@ -17,6 +17,10 @@ enum { QUIET = 0, DOUBLE_PUSH = 1, KING_CASTLE = 2, QUEEN_CASTLE = 3, CAPTURE = 
        PROMO_KNIGHT = 8, PROMO_BISHOP = 9, PROMO_ROOK = 10, PROMO_QUEEN = 11,
        PROMO_CAPTURE_KNIGHT = 12, PROMO_CAPTURE_BISHOP = 13, PROMO_CAPTURE_ROOK = 14, PROMO_CAPTURE_QUEEN = 15 };
 
+inline constexpr int ROOK_DIRS[4][2]   = {{1,0},{-1,0},{0,1},{0,-1}};
+inline constexpr int BISHOP_DIRS[4][2] = {{1,1},{1,-1},{-1,1},{-1,-1}};
+U64 ray_attacks(int sq, U64 occ, const int dirs[4][2]);
+
 /// Encoding and Decoding of moves in 16-bit int (from/to/flag)
 inline uint16_t encode(int from, int to, int flag) { return from | (to << 6) | (flag << 12); } // encodes to-from-flag in a 16-bit int
 inline int move_from(uint16_t m) { return m & 63; } // returns the from
