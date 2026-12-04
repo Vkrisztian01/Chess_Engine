@@ -34,9 +34,7 @@ int main(int argc, char* argv[]){
     uint16_t moves[256];
     int n = board.generate_legal_moves(moves);
     std::cout << n << " moves\n";
-    for(int i = 0; i < n; i++)
-        std::cout << move_to_string(moves[i]) << " flag=" << move_flag(moves[i]) << "\n";
-
+    for(int i = 0; i < n; i++) std::cout << move_to_string(moves[i]) << " flag=" << move_flag(moves[i]) << "\n";
     std::cout << "castling=" << board.castling << " ep=" << board.ep_square << "\n";
     */
     /// TESTINGGG END

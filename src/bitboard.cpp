@@ -10,7 +10,7 @@ const U64 RANK_8 = 0xFF00000000000000ULL; // precomputed bitmask for 8rd rank
 const U64 RANK_3 = 0x0000000000FF0000ULL; // precomputed bitmask for 3rd rank
 const U64 RANK_6 = 0x0000FF0000000000ULL; // precomputed bitmask for 6th rank
 const U64 FILE_A = 0x0101010101010101ULL; // precomputed bitmask for A file
-const U64 FILE_H = FILE_A << 7; // precomputed bitmask for H file
+const U64 FILE_H = FILE_A << 7;
 const U64 NOT_A_FILE = ~FILE_A;
 const U64 NOT_H_FILE = ~FILE_H;
 
@@ -107,7 +107,7 @@ void board_t::add(int color, int type, int index){
 }
 
 
-void board_t::make_move(string move){
+void board_t::make_move(string move){ /// TO BE IMPLEMENTED ->>> the unmake_move but later when we 
     //For now we assume that the move is legal, but what is new position is not empty or the old one does not have a piece?
     move_count++ ;
 
@@ -180,6 +180,7 @@ void board_t::make_move(string move){
     }
 }
 
+/// MAGIC BITBOARDS OPTIMIZATION TO BE IMPLEMENTEDD !!!!
 U64 ray_attacks(int square, U64 occ, const int dirs[4][2])
 {
     U64 result = 0;
@@ -426,6 +427,8 @@ int board_t::generate_moves(uint16_t moves[256]){
     return count;
 }
 
+/// TO BE IMPLEMENTED OPTIMIZATION - PIN AND CHECK MASKS !!!!
+/// Checks which moves from all possible are legal
 int board_t::generate_legal_moves(uint16_t moves[256])
 {
     uint16_t pseudo_legal[256];
