@@ -163,6 +163,21 @@ void board_t::make_move(string move){
     {
         remove(1 - piece.first, PAWN, index(old_row, new_column));
     }
+
+    // en_passant rule
+    if(piece.second == PAWN && abs(new_row - old_row) == 2) ep_square = index((old_row + new_row) / 2, old_column);
+    else ep_square = -1;
+
+    /// kings rule
+    for(int square : {index_old, index_new})
+    {
+        if(square == 4) castling &= ~(WK | WQ);
+        if(square == 60) castling &= ~(BK | BQ);
+        if(square == 0) castling &= ~(WQ);
+        if(square == 56) castling &= ~(BQ);
+        if(square == 7) castling &= ~(WK);
+        if(square == 63) castling &= ~(BK);
+    }
 }
 
 U64 ray_attacks(int square, U64 occ, const int dirs[4][2])
