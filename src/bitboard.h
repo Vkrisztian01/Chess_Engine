@@ -13,8 +13,9 @@ using U64 = unsigned long long;
 enum { WHITE = 0, BLACK = 1 };
 enum { PAWN = 0, KNIGHT = 1, BISHOP = 2, ROOK = 3, QUEEN = 4, KING = 5 };
 enum { WK = 1, WQ = 2, BK = 4, BQ = 8 };
-enum { QUIET = 0, DOUBLE_PUSH = 1, KING_CASTLE = 2, QUEEN_CASTLE = 3, CAPTURE = 4, EP_CAPTURE = 5 };
-/// should be added the different promotions moves
+enum { QUIET = 0, DOUBLE_PUSH = 1, KING_CASTLE = 2, QUEEN_CASTLE = 3, CAPTURE = 4, EP_CAPTURE = 5,
+       PROMO_KNIGHT = 8, PROMO_BISHOP = 9, PROMO_ROOK = 10, PROMO_QUEEN = 11,
+       PROMO_CAPTURE_KNIGHT = 12, PROMO_CAPTURE_BISHOP = 13, PROMO_CAPTURE_ROOK = 14, PROMO_CAPTURE_QUEEN = 15 };
 
 /// Encoding and Decoding of moves in 16-bit int (from/to/flag)
 inline uint16_t encode(int from, int to, int flag) { return from | (to << 6) | (flag << 12); } // encodes to-from-flag in a 16-bit int

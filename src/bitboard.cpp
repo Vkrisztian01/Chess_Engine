@@ -2,9 +2,11 @@
 #include "bitboard.h"
 using namespace std;
 
-const U64 RANK_3 = 0x0000000000FF0000ULL;   // precomputed bitmask for 3rd rank
-const U64 RANK_6 = 0x0000FF0000000000ULL;   // precomputed bitmask for 6th rank
-const U64 FILE_A = 0x0101010101010101ULL;   // precomputed bitmask for A file
+const U64 RANK_1 = 0x00000000000000FFULL; // precomputed bitmask for 1rd rank
+const U64 RANK_8 = 0xFF00000000000000ULL; // precomputed bitmask for 8rd rank
+const U64 RANK_3 = 0x0000000000FF0000ULL; // precomputed bitmask for 3rd rank
+const U64 RANK_6 = 0x0000FF0000000000ULL; // precomputed bitmask for 6th rank
+const U64 FILE_A = 0x0101010101010101ULL; // precomputed bitmask for A file
 const U64 FILE_H = FILE_A << 7; // precomputed bitmask for H file
 const U64 NOT_A_FILE = ~FILE_A;
 const U64 NOT_H_FILE = ~FILE_H;
@@ -212,6 +214,11 @@ std::string board_t::find_next_move(){
     return random_move(); // TO BE CHANGED obviously, added only to compile
 }
 
+inline void add_promotions(uint16_t moves[], int& count, int from, int to, int base)
+{
+    for(int prom = 0; prom < 4; prom ++) moves[count++] = encode(from, to, base + prom);
+}
+
 // fills moves[256] with the moves - to use: uint16_t moves[256]; int n = board.generate_moves(moves);
 int board_t::generate_moves(uint16_t moves[256]){ 
     int count = 0;
@@ -249,6 +256,9 @@ int board_t::generate_moves(uint16_t moves[256]){
     U64 empty = ~ (occupied[WHITE] | occupied[BLACK]);
     U64 single_push_pawns, double_push_pawns;
     int moved_dir = 0;
+    U64 last_rank;
+    if(us == WHITE) last_rank = RANK_8;
+    else last_rank = RANK_1;
 
     if(us == WHITE)
     {
@@ -261,7 +271,10 @@ int board_t::generate_moves(uint16_t moves[256]){
         single_push_pawns = (pawns >> 8) & empty;
         double_push_pawns = ((single_push_pawns & RANK_6) >> 8) & empty;
         moved_dir = -8;
-    }
+    } 
+    
+    U64 promotions_push_pawns = single_push_pawns & last_rank;
+    single_push_pawns &= ~ last_rank;
 
     while (single_push_pawns)
     {
@@ -275,6 +288,13 @@ int board_t::generate_moves(uint16_t moves[256]){
         int to = pop_lsb(double_push_pawns);
         from = to - moved_dir*2;
         moves[count++] = encode(from, to, DOUBLE_PUSH); 
+    }
+    
+    while(promotions_push_pawns)
+    {
+        int to = pop_lsb(promotions_push_pawns);
+        from = to - moved_dir;
+        add_promotions(moves, count, from, to, PROMO_KNIGHT);
     }
 
     // PAWN CAPTURES
@@ -295,6 +315,11 @@ int board_t::generate_moves(uint16_t moves[256]){
         right_dir = -7;
     }
 
+    U64 promotions_left_capture  = left_captures & last_rank;
+    U64 promotions_right_capture = right_captures & last_rank;
+    left_captures  &= ~last_rank;
+    right_captures &= ~last_rank;
+
     while(left_captures)
     {
         int to = pop_lsb(left_captures);
@@ -308,6 +333,20 @@ int board_t::generate_moves(uint16_t moves[256]){
         moves[count++] = encode(from, to, CAPTURE);
     }
 
+    while(promotions_left_capture)
+    {
+        int to = pop_lsb(promotions_left_capture);
+        from = to - left_dir;
+        add_promotions(moves, count, from, to, PROMO_CAPTURE_KNIGHT);
+    }
+
+    while(promotions_right_capture)
+    {
+        int to = pop_lsb(promotions_right_capture);
+        from = to - right_dir;
+        add_promotions(moves, count, from, to, PROMO_CAPTURE_KNIGHT);
+    }
+
     return count;
 }
 
@@ -319,5 +358,7 @@ std::string move_to_string(uint16_t m){
     s += char('a' + to%8);
     s += char('1' + to/8);
 
+    int flag = move_flag(m);
+    if (flag & 8) s += "nbrq" [flag & 3];
     return s;
 }
