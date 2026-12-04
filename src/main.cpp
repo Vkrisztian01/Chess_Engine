@@ -26,6 +26,13 @@ int main(int argc, char* argv[]){
 
     std::cout<<"Starting position:\n"<<board<<'\n';
 
+    //TESTIIING
+    uint16_t moves[256];
+    int n = board.generate_moves(moves);
+    std::cout << n << " moves\n";
+    for(int i = 0; i < n; i++)
+    std::cout << move_to_string(moves[i]) << " flag=" << move_flag(moves[i]) << "\n";
+
     //We find a new move
     std::string new_move = board.find_next_move();
     std::ofstream out(move_file);
@@ -34,5 +41,7 @@ int main(int argc, char* argv[]){
     std::cout<<"New move: "<< new_move<<"\n";
     board.make_move(new_move);
     std::cout<<board<<'\n';
+
+
     return 0;   
 }

@@ -207,33 +207,48 @@ std::string board_t::find_next_move(){
     return random_move(); // TO BE CHANGED obviously, added only to compile
 }
 
-void board_t::legal_moves(bitboard_t legal[2][6], int pos){ // assume it is filled with all zeros
-    // bitboard_t boards[2][6];
-    if(turn == WHITE)
+// fills moves[256] with the moves - to use: uint16_t moves[256]; int n = board.generate_moves(moves);
+int board_t::generate_moves(uint16_t moves[256]){ 
+    int count = 0;
+    int us = turn, them = 1 - turn;
+
+    // KNIGHTS MOVES
+    U64 knights = Piece[us][KNIGHT].bits;
+    while(knights)
     {
-        //legal moves white knights
-        if(mailbox[pos].second == KNIGHT){
-            
+        int from = pop_lsb(knights);
+        U64 targets = KNIGHT_ATTACKS[from] & ~occupied[turn];
+        while(targets)
+        {
+            int to = pop_lsb(targets);
+            int flag = QUIET;
+            if(occupied[them] & (1ULL << to)) flag = CAPTURE;
+            moves[count++] = encode(from, to, flag);
         }
-        //boards[WHITE][KNIGHT].bits &= Piece[WHITE][KNIGHT].bits;
-
-        //legal moves white kings
-
-
-        //legal moves white pawns
-
     }
 
-    else
+    // KING MOVES
+    U64 king = Piece[us][KING].bits;
+    int from = pop_lsb(king);
+    U64 targets = KING_ATTACKS[from] & ~occupied[turn];
+    while(targets)
     {
-        //legal moves black knights
-
-
-        //legal moves black kings
-
-
-        //legal moves black pawns
-        
+        int to = pop_lsb(targets);
+        int flag = QUIET;
+        if(occupied[them] & (1ULL << to)) flag = CAPTURE;
+        moves[count++] = encode(from, to, flag);
     }
 
+    return count;
+}
+
+std::string move_to_string(uint16_t m){
+    int from = move_from(m), to = move_to(m);
+    std::string s;
+    s += char('a' + from % 8);
+    s += char('1' + from/8);
+    s += char('a' + to%8);
+    s += char('1' + to/8);
+
+    return s;
 }

@@ -6,6 +6,7 @@
 #include <string>
 #include<iostream>
 #include<map>
+#include <cstdint>
 using U64 = unsigned long long;
 
 
@@ -14,6 +15,18 @@ enum { PAWN = 0, KNIGHT = 1, BISHOP = 2, ROOK = 3, QUEEN = 4, KING = 5 };
 enum { WK = 1, WQ = 2, BK = 4, BQ = 8 };
 enum { QUIET = 0, DOUBLE_PUSH = 1, KING_CASTLE = 2, QUEEN_CASTLE = 3, CAPTURE = 4, EP_CAPTURE = 5 };
 /// should be added the different promotions moves
+
+/// Encoding and Decoding of moves in 16-bit int (from/to/flag)
+inline uint16_t encode(int from, int to, int flag) { return from | (to << 6) | (flag << 12); } // encodes to-from-flag in a 16-bit int
+inline int move_from(uint16_t m) { return m & 63; } // returns the from
+inline int move_to(uint16_t m)   { return (m >> 6) & 63; } // returns the to
+inline int move_flag(uint16_t m) { return m >> 12; } // returns the flag
+inline int pop_lsb(U64& b) { // deletes the lowest set bit
+    int lowest_bit_index = __builtin_ctzll(b);
+    b &= b - 1;
+    return lowest_bit_index;
+}
+std::string move_to_string(uint16_t m);
 
 const int EMPTY = -1;
 
@@ -43,7 +56,7 @@ struct board_t{
     void remove(int color, int type, int index); //remove a piece of color and type from position at index (0-63)
     void add(int color, int type, int index); //remove a piece of color and type from position at index (0-63)
     void print_all_bitboards();
-    void legal_moves(bitboard_t legal[2][6], int pos);
+    int generate_moves(uint16_t moves[256]); // fills the moves and returns how many
 };
 std::ostream& operator<<(std::ostream& os, const board_t& board);
 
