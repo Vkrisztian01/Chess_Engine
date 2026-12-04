@@ -30,6 +30,7 @@ int main(int argc, char* argv[]){
     std::cout<<"Starting position:\n"<<board<<'\n';
 
     /// TESTINGGGG
+    /*
     uint16_t moves[256];
     int n = board.generate_legal_moves(moves);
     std::cout << n << " moves\n";
@@ -37,6 +38,7 @@ int main(int argc, char* argv[]){
         std::cout << move_to_string(moves[i]) << " flag=" << move_flag(moves[i]) << "\n";
 
     std::cout << "castling=" << board.castling << " ep=" << board.ep_square << "\n";
+    */
     /// TESTINGGG END
 
     //We find a new move

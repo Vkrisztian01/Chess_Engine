@@ -390,22 +390,39 @@ int board_t::generate_moves(uint16_t moves[256]){
         queen_side = BQ;
     }
 
-    // KING-SIDE
+    // KING-SIDE CASTLING
     U64 kingside_between_rook = (1ULL << (castling_row_base + 5)) | (1ULL << (castling_row_base + 6));
     if((castling & king_side) && !(all & kingside_between_rook) && !is_attacked(castling_row_base + 4, them) && !is_attacked(castling_row_base + 5, them) && !is_attacked(castling_row_base + 6, them))
     {
         moves[count++] = encode(castling_row_base + 4, castling_row_base + 6, KING_CASTLE);
     }
 
-    // QUEEN-SIDE
+    // QUEEN-SIDE CASTLING
     U64 queenside_between_rook = (1ULL << (castling_row_base + 1)) | (1ULL << (castling_row_base + 2)) | (1ULL << (castling_row_base + 3));
     if((castling & queen_side) && !(all & queenside_between_rook) && !is_attacked(castling_row_base + 4, them) && !is_attacked(castling_row_base + 3, them) && !is_attacked(castling_row_base + 2, them))
     {
         moves[count++] = encode(castling_row_base + 4, castling_row_base + 2, QUEEN_CASTLE);
     }
 
-    // PAWN TO IMPLEMENT
-    
+    // EN PASSANT
+    if (ep_square != -1)
+    {
+        U64 ep_pawns = Piece[us][PAWN].bits;
+        U64 ep_square_bit = (1ULL << ep_square);
+        if(us == WHITE)
+        {
+            ep_pawns &= ((ep_square_bit >> 7) & NOT_A_FILE) | ((ep_square_bit >> 9) & NOT_H_FILE);
+        }
+        else
+        {
+            ep_pawns &= ((ep_square_bit << 7) & NOT_H_FILE) | ((ep_square_bit << 9) & NOT_A_FILE);
+        }
+        while(ep_pawns)
+        {
+            int from = pop_lsb(ep_pawns);
+            moves[count++] = encode(from, ep_square, EP_CAPTURE);
+        }
+    }
     return count;
 }
 
