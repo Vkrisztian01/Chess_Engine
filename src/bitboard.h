@@ -19,7 +19,7 @@ enum { QUIET = 0, DOUBLE_PUSH = 1, KING_CASTLE = 2, QUEEN_CASTLE = 3, CAPTURE = 
 
 inline constexpr int ROOK_DIRS[4][2]   = {{1,0},{-1,0},{0,1},{0,-1}};
 inline constexpr int BISHOP_DIRS[4][2] = {{1,1},{1,-1},{-1,1},{-1,-1}};
-U64 ray_attacks(int sq, U64 occ, const int dirs[4][2]);
+U64 ray_attacks(int square, U64 occ, const int dirs[4][2]);
 
 /// Encoding and Decoding of moves in 16-bit int (from/to/flag)
 inline uint16_t encode(int from, int to, int flag) { return from | (to << 6) | (flag << 12); } // encodes to-from-flag in a 16-bit int
@@ -62,6 +62,7 @@ struct board_t{
     void add(int color, int type, int index); //remove a piece of color and type from position at index (0-63)
     void print_all_bitboards();
     int generate_moves(uint16_t moves[256]); // fills the moves and returns how many
+    bool is_attacked(int square, int attack_by_color);   // TRUE if attack_by_color attacks square
 };
 std::ostream& operator<<(std::ostream& os, const board_t& board);
 

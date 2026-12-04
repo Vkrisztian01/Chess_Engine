@@ -150,13 +150,13 @@ inline void add_promotions(uint16_t moves[], int& count, int from, int to, int b
     for(int prom = 0; prom < 4; prom ++) moves[count++] = encode(from, to, base + prom);
 }
 
-U64 ray_attacks(int sq, U64 occ, const int dirs[4][2])
+U64 ray_attacks(int square, U64 occ, const int dirs[4][2])
 {
     U64 result = 0;
     for(int dir = 0; dir < 4; dir ++)
     {
-        int r = sq / 8 + dirs[dir][0];
-        int c = sq % 8 + dirs[dir][1];
+        int r = square / 8 + dirs[dir][0];
+        int c = square % 8 + dirs[dir][1];
         while(r >= 0 && c >= 0 && r < 8 && c < 8)
         {
             U64 bit = 1ULL << index(r, c);
@@ -169,6 +169,23 @@ U64 ray_attacks(int sq, U64 occ, const int dirs[4][2])
     return result;
 }
 
+bool board_t::is_attacked(int square, int attack_by_color)
+{
+    U64 all = occupied[WHITE] | occupied[BLACK];
+
+    if(KNIGHT_ATTACKS[square] & Piece[attack_by_color][KNIGHT].bits) return true;
+    if(KING_ATTACKS[square] & Piece[attack_by_color][KING].bits) return true;
+    if(ray_attacks(square, all, ROOK_DIRS) & (Piece[attack_by_color][ROOK].bits | Piece[attack_by_color][QUEEN].bits)) return true;
+    if(ray_attacks(square, all, BISHOP_DIRS) & (Piece[attack_by_color][BISHOP].bits | Piece[attack_by_color][QUEEN].bits)) return true;
+
+    U64 b = 1ULL << square;
+    U64 pawn_attacks_squares;
+    if(attack_by_color == WHITE) pawn_attacks_squares = (b >> 7 & NOT_A_FILE) | (b >> 9 & NOT_H_FILE);
+    else pawn_attacks_squares = (b << 9 & NOT_A_FILE) | (b << 7 & NOT_H_FILE);
+    if(pawn_attacks_squares & Piece[attack_by_color][PAWN].bits) return true;
+
+    return false;
+}
 // fills moves with the moves - how to use: uint16_t moves[256]; int n = board.generate_moves(moves);
 int board_t::generate_moves(uint16_t moves[256]){ 
     int count = 0;
