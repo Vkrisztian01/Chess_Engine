@@ -372,6 +372,40 @@ int board_t::generate_moves(uint16_t moves[256]){
         }
     }
 
+    // CASTLING
+    int castling_row_base;
+    if (us == WHITE) castling_row_base = 0;
+    else castling_row_base = 56;
+
+    int king_side;
+    int queen_side;
+    if (us == WHITE) 
+    {
+        king_side = WK;
+        queen_side = WQ;
+    }
+    else
+    {
+        king_side = BK;
+        queen_side = BQ;
+    }
+
+    // KING-SIDE
+    U64 kingside_between_rook = (1ULL << (castling_row_base + 5)) | (1ULL << (castling_row_base + 6));
+    if((castling & king_side) && !(all & kingside_between_rook) && !is_attacked(castling_row_base + 4, them) && !is_attacked(castling_row_base + 5, them) && !is_attacked(castling_row_base + 6, them))
+    {
+        moves[count++] = encode(castling_row_base + 4, castling_row_base + 6, KING_CASTLE);
+    }
+
+    // QUEEN-SIDE
+    U64 queenside_between_rook = (1ULL << (castling_row_base + 1)) | (1ULL << (castling_row_base + 2)) | (1ULL << (castling_row_base + 3));
+    if((castling & queen_side) && !(all & queenside_between_rook) && !is_attacked(castling_row_base + 4, them) && !is_attacked(castling_row_base + 3, them) && !is_attacked(castling_row_base + 2, them))
+    {
+        moves[count++] = encode(castling_row_base + 4, castling_row_base + 2, QUEEN_CASTLE);
+    }
+
+    // PAWN TO IMPLEMENT
+    
     return count;
 }
 
