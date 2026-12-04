@@ -2,6 +2,12 @@
 #include "bitboard.h"
 using namespace std;
 
+const U64 RANK_3 = 0x0000000000FF0000ULL;   // precomputed bitmask for 3rd rank
+const U64 RANK_6 = 0x0000FF0000000000ULL;   // precomputed bitmask for 6th rank
+const U64 FILE_A = 0x0101010101010101ULL;   // precomputed bitmask for A file
+const U64 FILE_H = FILE_A << 7; // precomputed bitmask for H file
+const U64 NOT_A_FILE = ~FILE_A;
+const U64 NOT_H_FILE = ~FILE_H;
 
 std::map<int, std::string> COLORS = { {0, "WHITE"}, {1, "BLACK"}};
 std::map<int, std::string> TYPES = { {0, "PAWN"}, {1, "KNIGHT"}, {2, "BISHOP"}, {3, "ROOK"}, {4, "QUEEN"}, {5, "KING"}};
@@ -50,7 +56,6 @@ const U64 START[2][6] = {{0x000000000000FF00ULL, 0x0000000000000042ULL, 0x000000
 0x0000000000000081ULL, 0x0000000000000008ULL, 0x0000000000000010ULL}, 
 {0x00FF000000000000ULL, 0x4200000000000000ULL, 0x2400000000000000ULL, 
  0x8100000000000000ULL,0x0800000000000000ULL, 0x1000000000000000ULL}};
-
 
 void board_t::initialize(){
     // Reset everything here just in case we call initialize on an already played board.
@@ -237,6 +242,70 @@ int board_t::generate_moves(uint16_t moves[256]){
         int flag = QUIET;
         if(occupied[them] & (1ULL << to)) flag = CAPTURE;
         moves[count++] = encode(from, to, flag);
+    }
+
+    // PAWN MOVES
+    U64 pawns = Piece[us][PAWN].bits;
+    U64 empty = ~ (occupied[WHITE] | occupied[BLACK]);
+    U64 single_push_pawns, double_push_pawns;
+    int moved_dir = 0;
+
+    if(us == WHITE)
+    {
+        single_push_pawns = (pawns << 8) & empty;
+        double_push_pawns = ((single_push_pawns & RANK_3) << 8) & empty;
+        moved_dir = 8;
+    }
+    else
+    {
+        single_push_pawns = (pawns >> 8) & empty;
+        double_push_pawns = ((single_push_pawns & RANK_6) >> 8) & empty;
+        moved_dir = -8;
+    }
+
+    while (single_push_pawns)
+    {
+        int to = pop_lsb(single_push_pawns);
+        from = to - moved_dir;
+        moves[count++] = encode(from, to, QUIET);
+    }
+
+    while (double_push_pawns)
+    {
+        int to = pop_lsb(double_push_pawns);
+        from = to - moved_dir*2;
+        moves[count++] = encode(from, to, DOUBLE_PUSH); 
+    }
+
+    // PAWN CAPTURES
+    U64 left_captures, right_captures;
+    int left_dir, right_dir;
+    if (us == WHITE)
+    {
+        left_captures = (pawns << 7) & NOT_H_FILE & occupied[them];
+        right_captures = (pawns << 9) & NOT_A_FILE & occupied[them];
+        left_dir = 7;
+        right_dir = 9;
+    }
+    else
+    {
+        left_captures = (pawns >> 9) & NOT_H_FILE & occupied[them];
+        right_captures = (pawns >> 7) & NOT_A_FILE & occupied[them];
+        left_dir = -9;
+        right_dir = -7;
+    }
+
+    while(left_captures)
+    {
+        int to = pop_lsb(left_captures);
+        from = to - left_dir;
+        moves[count++] = encode(from, to, CAPTURE);
+    }
+    while(right_captures)
+    {
+        int to = pop_lsb(right_captures);
+        from = to - right_dir;
+        moves[count++] = encode(from, to, CAPTURE);
     }
 
     return count;
