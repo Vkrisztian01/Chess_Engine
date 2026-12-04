@@ -120,12 +120,13 @@ void board_t::make_move(string move){
     int index_new = index(new_row, new_column);
     int index_old =  index(old_row, old_column);
 
+    bool target_was_empty = (mailbox[index_new] == make_pair(EMPTY, EMPTY));
+
     //if we capture during the moves
     if(mailbox[index(new_row, new_column)] != make_pair(EMPTY, EMPTY)){
         pair<int, int> captured = mailbox[index_new];
         remove(captured.first, captured.second, index_new);
     }
-
 
     pair<int, int> piece = mailbox[index_old];
     //the move
@@ -144,6 +145,24 @@ void board_t::make_move(string move){
         remove(piece.first, piece.second, index_old);
     }
 
+    if(piece.second == KING && abs(new_column - old_column) == 2)
+    {
+        if(new_column == 6) // CHECK THE KING SIDE
+        {
+            remove(piece.first, ROOK, index(old_row, 7));
+            add(piece.first, ROOK, index(old_row, 5));
+        }
+        else // CHECK THE QUEEN SIDE
+        {
+            remove(piece.first, ROOK, index(old_row, 0));
+            add(piece.first, ROOK, index(old_row, 3));
+        }
+    }
+
+    if(piece.second == PAWN && new_column != old_column && target_was_empty)
+    {
+        remove(1 - piece.first, PAWN, index(old_row, new_column));
+    }
 }
 
 U64 ray_attacks(int square, U64 occ, const int dirs[4][2])
